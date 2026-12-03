@@ -49,9 +49,7 @@ export function useForm(initial, validators, prefillTarget) {
 }
 
 export async function postForm(path, payload) {
-  const base = process.env.REACT_APP_BACKEND_URL;
-  if (!base) throw new Error("Online submissions are not set up yet. Please call or WhatsApp us.");
-  const res = await axios.post(`${base}/api${path}`, payload);
+  const res = await axios.post("/api/send", { ...payload, type: path });
   return res.data;
 }
 
@@ -61,3 +59,7 @@ export const errorText = (e) => {
   if (Array.isArray(d) && d[0]?.msg) return String(d[0].msg).replace(/^Value error, /, "");
   return e?.message && !e?.response ? e.message : "Something went wrong. Please try again.";
 };
+
+ 
+    
+
