@@ -9,12 +9,18 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['"Playfair Display"', 'Georgia', 'serif'],
+        sans: ['Poppins', 'system-ui', 'sans-serif'],
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
       },
       colors: {
+        navy: '#101B35',
+        gold: { DEFAULT: '#C8A45D', deep: '#8a6a2c' },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

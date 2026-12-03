@@ -1,0 +1,408 @@
+{
+  "project_name": "Krish CoWorks Landing Experience",
+  "location": "Ambattur, Chennai, India",
+  "archetype": "ARCHETYPE 5: LUXURY & ARCHITECTURAL PRECISION with High-Contrast Navy & Metallic Gold",
+  "design_philosophy": {
+    "emotional_tone": "Prestigious, focused, ambitious, refined executive warmth with architectural rigor",
+    "fusion": "Mixes Japanese architectural negative space, Swiss editorial grid tension, and high-end boutique hospitality finishes",
+    "anti_ai_rules": [
+      "No generic purple tech gradients or centered SaaS layouts",
+      "No default Inter headers; strictly Playfair Display / Cormorant for luxury authority and Poppins for energetic precision",
+      "No flat transparent headers; solid crisp or glassmorphic header with frosted backdrop blur and warm hairline border",
+      "No boring equal-sized bento boxes; asymmetric Tetris grid with intentional offset and negative breathing room",
+      "Respect max overlay rule: never darken hero images beyond bg-black/45; preserve interior sunlight depth"
+    ]
+  },
+  "typography": {
+    "heading_font": "Playfair Display, serif",
+    "body_font": "Poppins, sans-serif",
+    "nav_font": "Poppins, sans-serif (font-medium)",
+    "button_font": "Poppins, sans-serif (font-semibold)",
+    "scale": {
+      "hero_h1": "text-4xl sm:text-5xl lg:text-6xl font-serif font-bold tracking-tight leading-[1.08]",
+      "section_h2": "text-2xl sm:text-3xl lg:text-4xl font-serif font-bold tracking-tight",
+      "subsection_h3": "text-xl sm:text-2xl font-serif font-semibold",
+      "card_title": "text-lg sm:text-xl font-semibold",
+      "eyebrow_badge": "text-xs uppercase tracking-[0.22em] font-medium font-mono",
+      "body_text": "text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300"
+    },
+    "google_fonts_embed": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:wght@300;400;500;600;700&display=swap"
+  },
+  "colors": {
+    "primary_navy": "#101B35",
+    "accent_metallic_gold": "#C8A45D",
+    "accent_gold_hover": "#B38F48",
+    "accent_gold_soft": "#F4EBD9",
+    "dark_black": "#111111",
+    "pure_white": "#FFFFFF",
+    "light_grey_bg": "#F8F9FA",
+    "surface_card": "#FFFFFF",
+    "border_subtle": "rgba(16, 27, 53, 0.08)",
+    "border_gold_subtle": "rgba(200, 164, 93, 0.35)",
+    "text_headings": "#101B35",
+    "text_body": "#334155",
+    "text_muted": "#64748B"
+  },
+  "component_path": {
+    "header": "/app/frontend/src/components/Header.js",
+    "hero": "/app/frontend/src/components/Hero.js",
+    "marquee": "/app/frontend/src/components/EditorialMarquee.js",
+    "workspaces": "/app/frontend/src/components/Workspaces.js",
+    "why_choose": "/app/frontend/src/components/WhyChoose.js",
+    "amenities": "/app/frontend/src/components/Amenities.js",
+    "gallery": "/app/frontend/src/components/GalleryModal.js",
+    "about_us": "/app/frontend/src/components/AboutUs.js",
+    "faq": "/app/frontend/src/components/FAQSection.js",
+    "contact": "/app/frontend/src/components/ContactSection.js",
+    "book_visit_modal_or_section": "/app/frontend/src/components/BookVisitSection.js",
+    "footer": "/app/frontend/src/components/Footer.js",
+    "admin_submissions": "/app/frontend/src/components/AdminSubmissions.js"
+  },
+  "image_urls": {
+    "hero_main_interior": {
+      "url": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBjb3dvcmtpbmclMjBvZmZpY2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTYyOTcwNTV8MA&ixlib=rb-4.1.0&q=85",
+      "category": "Hero Section Split Visual & Architectural Anchor",
+      "alt": "Krish CoWorks flagship executive workspace interior Ambattur"
+    },
+    "workspace_private_office": {
+      "url": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBjb3dvcmtpbmclMjBvZmZpY2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTYyOTcwNTV8MA&ixlib=rb-4.1.0&q=85",
+      "category": "Workspaces - Private Office Card",
+      "alt": "Acoustically treated glass enclosed private suite"
+    },
+    "workspace_dedicated_desk": {
+      "url": "https://images.unsplash.com/photo-1556761175-4b46a572b786?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHw0fHxtb2Rlcm4lMjBjb3dvcmtpbmclMjBvZmZpY2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTYyOTcwNTV8MA&ixlib=rb-4.1.0&q=85",
+      "category": "Workspaces - Dedicated Desk Card",
+      "alt": "Dedicated ergonomic workstation with dual monitor setup"
+    },
+    "workspace_hot_desk": {
+      "url": "https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBjb3dvcmtpbmclMjBvZmZpY2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTYyOTcwNTV8MA&ixlib=rb-4.1.0&q=85",
+      "category": "Workspaces - Hot Desk & Agile Membership",
+      "alt": "Dynamic collaborative open desks with natural daylight"
+    },
+    "workspace_virtual_office": {
+      "url": "https://images.unsplash.com/photo-1700727448548-adbdbd12fb39?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHw0fHxvZmZpY2UlMjByZWNlcHRpb24lMjBsb3VuZ2V8ZW58MHx8fHwxNzk2Mjk3MDU5fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Workspaces - Virtual Office & Prestigious Business Address",
+      "alt": "Krish CoWorks Ambattur official corporate address reception desk"
+    },
+    "workspace_day_pass": {
+      "url": "https://images.unsplash.com/photo-1578991624414-276ef23a534f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwxfHxvZmZpY2UlMjByZWNlcHRpb24lMjBsb3VuZ2V8ZW58MHx8fHwxNzk2Mjk3MDU5fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Workspaces - Day Pass Flex Worker",
+      "alt": "Comfortable lounge and hot desk zone for day passes"
+    },
+    "workspace_meeting_rooms": {
+      "url": "https://images.unsplash.com/photo-1431540015161-0bf868a2d407?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHw0fHxtb2Rlcm4lMjBvZmZpY2UlMjBjb25mZXJlbmNlJTIwcm9vbSUyMG1lZXRpbmd8ZW58MHx8fHwxNzk2Mjk3MDU1fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Workspaces - Boardrooms & Smart Meeting Spaces",
+      "alt": "High-tech 14-seater boardroom with video conference facilities"
+    },
+    "about_us_interior": {
+      "url": "https://images.unsplash.com/photo-1560662105-57f8ad6ae2d1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwyfHxvZmZpY2UlMjByZWNlcHRpb24lMjBsb3VuZ2V8ZW58MHx8fHwxNzk2Mjk3MDU5fDA&ixlib=rb-4.1.0&q=85",
+      "category": "About Us Section Left Column Photo",
+      "alt": "Architectural entrance lounge of Krish CoWorks Chennai"
+    },
+    "gallery_office_interiors": {
+      "url": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBjb3dvcmtpbmclMjBvZmZpY2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTYyOTcwNTV8MA&ixlib=rb-4.1.0&q=85",
+      "category": "Gallery - Office Interiors",
+      "alt": "Sleek glass corridors and private pods"
+    },
+    "gallery_private_offices": {
+      "url": "https://images.unsplash.com/photo-1628062699790-7c45262b82b4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBvZmZpY2UlMjBjb25mZXJlbmNlJTIwcm9vbSUyMG1lZXRpbmd8ZW58MHx8fHwxNzk2Mjk3MDU1fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Gallery - Private Offices",
+      "alt": "Executive desk set with ergonomic seating"
+    },
+    "gallery_workstations": {
+      "url": "https://images.unsplash.com/photo-1556761175-4b46a572b786?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHw0fHxtb2Rlcm4lMjBjb3dvcmtpbmclMjBvZmZpY2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTYyOTcwNTV8MA&ixlib=rb-4.1.0&q=85",
+      "category": "Gallery - Workstations",
+      "alt": "Clean workstation rows with cable organizers"
+    },
+    "gallery_meeting_rooms": {
+      "url": "https://images.unsplash.com/photo-1606836591695-4d58a73eba1e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBvZmZpY2UlMjBjb25mZXJlbmNlJTIwcm9vbSUyMG1lZXRpbmd8ZW58MHx8fHwxNzk2Mjk3MDU1fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Gallery - Meeting Rooms",
+      "alt": "Collaborative conference room with team brainstorming"
+    },
+    "gallery_reception": {
+      "url": "https://images.unsplash.com/photo-1763560705345-5aed55f99c8f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwzfHxvZmZpY2UlMjByZWNlcHRpb24lMjBsb3VuZ2V8ZW58MHx8fHwxNzk2Mjk3MDU5fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Gallery - Reception",
+      "alt": "Luxe concierge desk and welcoming guest lounge"
+    },
+    "gallery_cafeteria": {
+      "url": "https://images.unsplash.com/photo-1700727448548-adbdbd12fb39?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHw0fHxvZmZpY2UlMjByZWNlcHRpb24lMjBsb3VuZ2V8ZW58MHx8fHwxNzk2Mjk3MDU5fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Gallery - Cafeteria & Pantry",
+      "alt": "Artisan coffee bar, bistro dining, and relaxation pantry"
+    },
+    "gallery_common_area": {
+      "url": "https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBjb3dvcmtpbmclMjBvZmZpY2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTYyOTcwNTV8MA&ixlib=rb-4.1.0&q=85",
+      "category": "Gallery - Common Area & Community Breakout",
+      "alt": "Sun-drenched community event and hot desking floor"
+    },
+    "book_visit_banner_bg": {
+      "url": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBjb3dvcmtpbmclMjBvZmZpY2UlMjBpbnRlcmlvcnxlbnwwfHx8fDE3OTYyOTcwNTV8MA&ixlib=rb-4.1.0&q=85",
+      "category": "Book a Visit immersive background with soft dark gold-tint overlay",
+      "alt": "Spacious Krish CoWorks panorama for reservation booking"
+    }
+  },
+  "layout_and_sections": {
+    "header": {
+      "type": "Sticky Header with Crystal Glass & hairline gold border",
+      "bg": "bg-white/95 backdrop-blur-md border-b border-amber-900/10 shadow-sm",
+      "elements": [
+        "Brand Wordmark placeholder with geometric monogram SVG ('KRISH' in bold serif + 'CoWorks' in gold Poppins)",
+        "Desktop Links: Home, About Us, Workspaces, Amenities, Gallery, Contact Us",
+        "Primary CTA button: 'BOOK A VISIT' with solid gold fill #C8A45D, hover:bg-[#B38F48] text-white shadow-md rounded-full px-6 py-2.5 tracking-wide text-xs uppercase font-semibold",
+        "Mobile Navigation: Accessible slide-over drawer with matching gold highlights and smooth toggle"
+      ]
+    },
+    "hero": {
+      "style": "Kinetic Split Hero with Masked Line Reveal & Micro-Stats",
+      "layout": "Grid 12-col (Mobile: stacked, Desktop: 6-col left text & architectural preview, 6-col right high-res image with interactive badge)",
+      "content": {
+        "eyebrow": "COWORKING SPACE IN AMBATTUR, CHENNAI",
+        "h1": "YOUR SPACE. YOUR GROWTH.",
+        "subheading": "A Smarter Way to Work in Ambattur, Chennai.",
+        "tagline": "WORK • CONNECT • GROW",
+        "highlights_4_icons": [
+          {"name": "High-Speed Wi-Fi", "detail": "1 Gbps dedicated dual-band fiber", "icon": "Wifi"},
+          {"name": "Meeting Rooms", "detail": "Ultra HD 4K displays & sound isolation", "icon": "Users"},
+          {"name": "Artisan Cafeteria", "detail": "Fresh brews, healthy snacks & pantry", "icon": "Coffee"},
+          {"name": "24/7 Security", "detail": "Biometric access & round-the-clock CCTV", "icon": "ShieldCheck"}
+        ],
+        "ctas": [
+          {"label": "Explore Workspaces", "variant": "navy_primary", "target": "#workspaces"},
+          {"label": "Virtual Tour", "variant": "gold_outline", "target": "#gallery"},
+          {"label": "Book a Visit", "variant": "gold_filled", "target": "#book-visit"}
+        ],
+        "contact_badge": {
+          "label": "Direct Concierge Hotline",
+          "placeholder": "+91 98400 XXXXX / 044 2654 XXXX",
+          "location": "Ambattur Industrial Estate, Chennai 600058"
+        }
+      }
+    },
+    "marquee": {
+      "style": "Editorial Ribbon (Slow organic velocity, 25s loop)",
+      "items": [
+        "WORK • CONNECT • GROW",
+        "PREMIUM SERVICED SUITES",
+        "FLEXIBLE HOT DESKS",
+        "AMBATTUR TECH HUB, CHENNAI",
+        "100% POWER BACKUP",
+        "SOUNDPROOF PODS",
+        "ENTERPRISE GRADE HIGH SPEED WI-FI"
+      ]
+    },
+    "workspaces": {
+      "grid": "Grid 3-col on lg, 2-col on md, 1-col on mobile (6 photo cards)",
+      "cards": [
+        {
+          "id": "private-office",
+          "title": "Private Office",
+          "price": "From ₹12,000 / seat / month",
+          "desc": "Lockable, private sound-dampened suites for teams of 2 to 50 with custom branding & biometric entry.",
+          "badge": "Most Popular for Teams",
+          "features": ["24/7 biometric keycard access", "Custom acoustic wall panels", "Complimentary boardroom hours", "Dedicated server rack options"]
+        },
+        {
+          "id": "dedicated-desk",
+          "title": "Dedicated Desk",
+          "price": "From ₹6,500 / desk / month",
+          "desc": "Your own permanent ergonomic station with lockable pedestal, high-back mesh chair, and personalized locker.",
+          "badge": "For Founders & Solo Pros",
+          "features": ["Personal locked storage", "High-speed wired LAN & WiFi", "Free printing quota", "Business address perks"]
+        },
+        {
+          "id": "hot-desk",
+          "title": "Hot Desk",
+          "price": "From ₹4,500 / month",
+          "desc": "Agile access to open sunlit collaborative workspaces, acoustic study lounges, and power-ready breakout zones.",
+          "badge": "Ultimate Flexibility",
+          "features": ["Drop-in seat across common zones", "High-speed fiber connectivity", "Cafeteria & networking access", "Community events pass"]
+        },
+        {
+          "id": "virtual-office",
+          "title": "Virtual Office",
+          "price": "From ₹1,800 / month",
+          "desc": "Elevate your credibility with a prestigious Ambattur industrial hub GST registration, mail handling, and call answering.",
+          "badge": "GST & ROC Compliant",
+          "features": ["Prime Ambattur business address", "Official GST / ROC documentation", "Dedicated mail receiving & scanning", "Discounted meeting room credits"]
+        },
+        {
+          "id": "day-pass",
+          "title": "Day Pass",
+          "price": "₹399 / day",
+          "desc": "Instant, zero-commitment daily productivity pass with full amenity privileges and complimentary espresso.",
+          "badge": "Instant Access",
+          "features": ["Full day 9am-8pm access", "High-speed Wi-Fi access token", "Unlimited tea & artisan coffee", "Community breakout access"]
+        },
+        {
+          "id": "meeting-rooms",
+          "title": "Meeting Rooms",
+          "price": "From ₹499 / hour",
+          "desc": "Executive 4 to 16 seater boardrooms equipped with 4K video conferencing, motorized screens, and whiteboards.",
+          "badge": "Client Presentation Ready",
+          "features": ["4K wireless screen casting", "Polycom acoustic microphones", "Executive ergonomic seating", "Beverage service on request"]
+        }
+      ]
+    },
+    "why_choose": {
+      "style": "Visually distinct architectural numbered editorial grid with gold hairline borders and navy backdrop cards",
+      "items": [
+        {
+          "num": "01",
+          "title": "Strategic Ambattur Hub",
+          "desc": "Strategically positioned in Chennai's prime industrial & IT corridor with 5-minute connectivity to Chennai bypass and metro links."
+        },
+        {
+          "num": "02",
+          "title": "Zero CapEx & True Plug-and-Play",
+          "desc": "Eliminate fit-out costs and administrative overheads. Move in within 2 hours with ready ergonomics and IT setup."
+        },
+        {
+          "num": "03",
+          "title": "Enterprise Redundant Infrastructure",
+          "desc": "100% DG generator power backup and multi-ISP failover fiber guaranteeing 99.99% uptime for business continuity."
+        },
+        {
+          "num": "04",
+          "title": "Vibrant Founder Community",
+          "desc": "Join 300+ founders, product developers, and consultants. Regular fireside chats, mixer nights, and investor roundtables."
+        },
+        {
+          "num": "05",
+          "title": "Flexible Month-to-Month Terms",
+          "desc": "No rigid multi-year commercial leases. Scale your desks up or down seamlessly as your headcount changes."
+        },
+        {
+          "num": "06",
+          "title": "Hospitality-Grade On-Site Team",
+          "desc": "Dedicated community managers, on-site technical support, and meticulous sanitization staff caring for daily operations."
+        }
+      ]
+    },
+    "amenities": {
+      "style": "Light background (#F8F9FA) with 6 gold line-icon luxury feature panels",
+      "items": [
+        {"icon": "Wifi", "title": "Gigabit Dual-Band Fiber", "desc": "Enterprise firewall, seamless roaming mesh & dedicated static IP upon request."},
+        {"icon": "Tv", "title": "Smart AV Boardrooms", "desc": "Ultra-HD displays, noise-canceling beam mics, and instant video bridge."},
+        {"icon": "Coffee", "title": "Artisan Café & Pantry", "desc": "Unlimited freshly roasted South Indian filter coffee, specialty teas, and microwave pantries."},
+        {"icon": "ShieldCheck", "title": "24/7 Biometric Security", "desc": "Individual RFID door controls, full CCTV coverage, and night patrol presence."},
+        {"icon": "Zap", "title": "100% Power Continuity", "desc": "Dual Cummins diesel backup generators providing instant automatic switchover."},
+        {"icon": "Car", "title": "Ample Reserved Parking", "desc": "Secured two-wheeler and four-wheeler reserved parking bays with EV charging stations."}
+      ]
+    },
+    "gallery": {
+      "style": "Masonry/Asymmetric grid with interactive filter tabs and full Lightbox modal",
+      "categories": [
+        "All Spaces",
+        "Office Interiors",
+        "Private Offices",
+        "Workstations",
+        "Meeting Rooms",
+        "Reception",
+        "Cafeteria",
+        "Common Area"
+      ]
+    },
+    "about_us": {
+      "style": "Two-column editorial split. Left: architectural framing photo with gold accent boundary. Right: brand manifesto & milestones",
+      "highlights": [
+        "Founded to empower Chennai's burgeoning startup and MSME ecosystem in Ambattur",
+        "15,000+ sq.ft. of meticulously crafted ergonomic square footage",
+        "Over 92% member retention rate across tech, logistics, and creative agencies"
+      ]
+    },
+    "faq": {
+      "style": "Accordion with gold accent plus/minus indicators and deep navy headings",
+      "questions": [
+        {
+          "q": "Where exactly is Krish CoWorks located in Ambattur?",
+          "a": "Krish CoWorks is situated right in the prime industrial & tech corridor of Ambattur Industrial Estate, Chennai. It is effortlessly accessible from Anna Nagar, Mogappair, and the Chennai Outer Ring Road bypass."
+        },
+        {
+          "q": "What are the operating hours? Can I access my office 24/7?",
+          "a": "Private Office and Dedicated Desk members enjoy 24/7/365 biometric access. Hot Desk and Day Pass members have access Monday through Saturday from 8:30 AM to 8:30 PM."
+        },
+        {
+          "q": "Can I register my company GST and ROC using Krish CoWorks?",
+          "a": "Yes! Our Virtual Office and Private Office plans provide valid legal documentation including NOC, utility bills, and formal lease agreements required for ROC company registration and GST filings."
+        },
+        {
+          "q": "Is parking available for two-wheelers and cars?",
+          "a": "Yes, we offer dedicated parking lots for both two-wheelers and four-wheelers inside the facility premise with 24/7 CCTV surveillance and security guards."
+        },
+        {
+          "q": "What deposit or lock-in period is required?",
+          "a": "We maintain simple, founder-friendly terms. Dedicated desks and private offices require only a 1-month or 2-month refundable security deposit with a flexible 30-day notice period."
+        },
+        {
+          "q": "How fast is the internet, and what happens during power cuts?",
+          "a": "We maintain dual redundant 1 Gbps enterprise fiber lines from separate Tier-1 ISPs with auto-failover, backed by instantaneous heavy-duty generator power."
+        }
+      ]
+    },
+    "contact": {
+      "style": "Two-column: Left column cards (Phone, Email, Address, Hours, Google Map iframe/embed), Right column rich Enquiry Form",
+      "details": {
+        "address": "Krish CoWorks, Plot No. 42B, Ambattur Industrial Estate, Chennai, Tamil Nadu 600058",
+        "phone": "+91 98400 12345 / +91 44 2654 7890",
+        "email": "hello@krishcoworks.com / visit@krishcoworks.com",
+        "hours": "Mon - Sat: 8:30 AM - 8:30 PM (24/7 for Suite Members)"
+      }
+    },
+    "book_a_visit": {
+      "style": "Photo background with dark translucent navy overlay (opacity < 45%) and elevated crisp white card with Gold border",
+      "fields": ["Full Name", "Work Email", "Phone Number", "Preferred Date", "Preferred Time Slot", "Number of Visitors / Team Size", "Interested Workspace Type", "Specific Requirements"]
+    },
+    "footer": {
+      "bg": "bg-[#101B35] text-slate-300",
+      "columns": [
+        "Company & Ambattur Story",
+        "Workspace Solutions",
+        "Quick Navigation & Legal",
+        "Connect & Newsletter"
+      ]
+    },
+    "admin_submissions": {
+      "route": "/admin",
+      "description": "Secure dashboard view displaying stored booking requests and contact enquiries fetched from FastAPI backend"
+    }
+  },
+  "interactive_states_and_motion": {
+    "smooth_scrolling": "Lenis smooth scroll integration on window wrapper",
+    "framer_motion": {
+      "hero_title": "Masked staggered slide up on word/character blocks",
+      "cards_hover": "Hover -translate-y-2 with border-gold-300/60 transition duration 300 ease-out",
+      "scroll_reveal": "Viewport once reveal with y: 24 to 0, opacity: 0 to 1"
+    },
+    "lightbox": "Keyboard escape, next/prev arrow triggers, image counter and smooth fade transitions",
+    "back_to_top": "Floating circular button with gold accent, auto-hidden at top, appears after 400px scroll"
+  },
+  "testing_attributes": {
+    "header_nav": "data-testid=\"header-navbar\"",
+    "book_visit_cta": "data-testid=\"header-book-visit-button\"",
+    "mobile_menu_btn": "data-testid=\"mobile-menu-toggle-button\"",
+    "hero_section": "data-testid=\"hero-section\"",
+    "hero_cta_explore": "data-testid=\"hero-explore-workspaces-button\"",
+    "hero_cta_visit": "data-testid=\"hero-book-visit-button\"",
+    "workspace_card_prefix": "data-testid=\"workspace-card-\"",
+    "amenities_section": "data-testid=\"amenities-section\"",
+    "gallery_filter_prefix": "data-testid=\"gallery-filter-\"",
+    "gallery_item_prefix": "data-testid=\"gallery-image-\"",
+    "lightbox_modal": "data-testid=\"gallery-lightbox-modal\"",
+    "faq_accordion": "data-testid=\"faq-accordion\"",
+    "contact_form": "data-testid=\"contact-enquiry-form\"",
+    "contact_form_submit": "data-testid=\"contact-form-submit-button\"",
+    "book_visit_form": "data-testid=\"book-visit-form\"",
+    "book_visit_submit": "data-testid=\"book-visit-submit-button\"",
+    "back_to_top_btn": "data-testid=\"back-to-top-button\"",
+    "admin_submissions_table": "data-testid=\"admin-submissions-table\""
+  },
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Never use full-screen purple or blue generic tech gradients. Adhere strictly to Navy (#101B35) and Warm Metallic Gold (#C8A45D).",
+    "Never use pure black #000000 or generic gray #808080. Use #111111 or deep navy tinted slate.",
+    "Never apply universal 'transition: all' in CSS; specify explicit properties like 'transition: transform 0.25s ease, border-color 0.25s ease'.",
+    "Maintain high APCA / WCAG AA contrast. All buttons have explicit hover background and hover text colors.",
+    "Header must have solid or heavy backdrop blur background (bg-white/95 backdrop-blur-md); never transparent over text.",
+    "Hero background overlay must never exceed bg-black/45 or navy/40 so the premium interior design shines through.",
+    "All form submissions must be connected to the FastAPI endpoints (/api/enquiries, /api/bookings) and display sonner toasts on success/error.",
+    "Ensure every interactive element has its required 'data-testid' attributes as defined in the testIds specification."
+  ]
+}

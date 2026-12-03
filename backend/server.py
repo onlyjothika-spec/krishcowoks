@@ -1,116 +1,284 @@
-import asyncio
-from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Query
 from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import ASCENDING, DESCENDING, IndexModel
-import os
-import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
-
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
+import asyncio
+import os
+import re
+import logging
+from contextlib import suppress
+from datetime import datetime, timezone, timedelta, date
+from typing import Annotated, Optional, List
+
+import bcrypt
+import jwt
+from bson import ObjectId
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
+from motor.motor_asyncio import AsyncIOMotorClient
+from pydantic import BaseModel, Field, ConfigDict, BeforeValidator, field_validator, EmailStr
+from pymongo import ASCENDING, DESCENDING, IndexModel
+from starlette.middleware.cors import CORSMiddleware
+
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
+JWT_ALGORITHM = "HS256"
+logger = logging.getLogger(__name__)
 
-# One entry per collection: every field a route filters, sorts or dedupes on. Add the index in the same edit as the query.
 INDEXES: dict[str, list[IndexModel]] = {
-    "status_checks": [
-        IndexModel([("id", ASCENDING)], name="id", unique=True),
-        IndexModel([("timestamp", DESCENDING)], name="timestamp_desc"),
-    ],
+    "users": [IndexModel([("email", ASCENDING)], name="email", unique=True)],
+    "login_attempts": [IndexModel([("identifier", ASCENDING)], name="identifier")],
+    "enquiries": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
+    "visits": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
 }
+
+SERVICES = ["Private Office", "Dedicated Desk", "Hot Desk", "Virtual Office", "Day Pass", "Meeting Rooms", "Not sure yet"]
+MOBILE_RE = re.compile(r"^(\+?91[\s-]?)?[6-9]\d{9}$")
 
 
 async def ensure_indexes() -> None:
     for collection, models in INDEXES.items():
-        for model in models:  # one at a time so a bad spec skips only itself
+        for model in models:
             try:
                 await db[collection].create_indexes([model])
-            except Exception as exc:  # never block boot on an index; the log line names what to fix
-                logging.getLogger(__name__).error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
+            except Exception as exc:
+                logger.error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
 
-# Create the main app without a prefix
+
+PyObjectId = Annotated[str, BeforeValidator(lambda v: str(v) if isinstance(v, ObjectId) else v)]
+
+
+class BaseDocument(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+    id: Optional[PyObjectId] = Field(default=None, alias="_id")
+
+    @classmethod
+    def from_mongo(cls, doc: dict):
+        return cls.model_validate(doc)
+
+    def to_mongo(self) -> dict:
+        data = self.model_dump(by_alias=True, exclude_none=True)
+        data.pop("_id", None)
+        return data
+
+
+class ContactBase(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    mobile: str
+    email: EmailStr
+    service: str
+    message: str = Field(default="", max_length=1000)
+
+    @field_validator("name", "message")
+    @classmethod
+    def strip(cls, v: str) -> str:
+        return v.strip()
+
+    @field_validator("mobile")
+    @classmethod
+    def valid_mobile(cls, v: str) -> str:
+        v = v.strip().replace(" ", "")
+        if not MOBILE_RE.match(v):
+            raise ValueError("Enter a valid 10-digit Indian mobile number")
+        return v
+
+    @field_validator("service")
+    @classmethod
+    def valid_service(cls, v: str) -> str:
+        if v not in SERVICES:
+            raise ValueError("Select a valid service")
+        return v
+
+
+class EnquiryIn(ContactBase):
+    pass
+
+
+class VisitIn(ContactBase):
+    visit_date: date
+    visit_time: str = Field(pattern=r"^\d{2}:\d{2}$")
+    visitors: int = Field(ge=1, le=20)
+
+    @field_validator("visit_date")
+    @classmethod
+    def future_date(cls, v: date) -> date:
+        if v < datetime.now(timezone.utc).date() - timedelta(days=1):
+            raise ValueError("Visit date cannot be in the past")
+        return v
+
+
+class Enquiry(BaseDocument):
+    name: str
+    mobile: str
+    email: str
+    service: str
+    message: str = ""
+    status: str = "new"
+    created_at: str
+
+
+class Visit(Enquiry):
+    visit_date: str
+    visit_time: str
+    visitors: int
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str
+
+
+def hash_password(p: str) -> str:
+    return bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
+
+
+def verify_password(p: str, h: str) -> bool:
+    return bcrypt.checkpw(p.encode(), h.encode())
+
+
+def make_token(user_id: str, kind: str, delta: timedelta) -> str:
+    payload = {"sub": user_id, "type": kind, "exp": datetime.now(timezone.utc) + delta}
+    return jwt.encode(payload, os.environ["JWT_SECRET"], algorithm=JWT_ALGORITHM)
+
+
+def set_auth_cookies(response: Response, user_id: str) -> None:
+    response.set_cookie("access_token", make_token(user_id, "access", timedelta(minutes=15)), httponly=True, secure=True, samesite="none", max_age=900, path="/")
+    response.set_cookie("refresh_token", make_token(user_id, "refresh", timedelta(days=7)), httponly=True, secure=True, samesite="none", max_age=604800, path="/")
+
+
+async def get_current_user(request: Request) -> dict:
+    token = request.cookies.get("access_token")
+    auth = request.headers.get("Authorization", "")
+    if not token and auth.startswith("Bearer "):
+        token = auth[7:]
+    if not token:
+        raise HTTPException(401, "Not authenticated")
+    try:
+        payload = jwt.decode(token, os.environ["JWT_SECRET"], algorithms=[JWT_ALGORITHM])
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(401, "Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "Invalid token")
+    if payload.get("type") != "access":
+        raise HTTPException(401, "Invalid token type")
+    user = await db.users.find_one({"_id": ObjectId(payload["sub"])})
+    if not user:
+        raise HTTPException(401, "User not found")
+    return {"id": str(user["_id"]), "email": user["email"], "name": user.get("name"), "role": user.get("role")}
+
+
 app = FastAPI()
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+api = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
+@api.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Krish CoWorks API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).sort("timestamp", -1).limit(limit).to_list(limit)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api.post("/enquiries")
+async def create_enquiry(body: EnquiryIn):
+    doc = Enquiry(**body.model_dump(), created_at=datetime.now(timezone.utc).isoformat())
+    res = await db.enquiries.insert_one(doc.to_mongo())
+    return {"ok": True, "id": str(res.inserted_id)}
 
-# Include the router in the main app
-app.include_router(api_router)
 
+@api.post("/visits")
+async def create_visit(body: VisitIn):
+    data = body.model_dump()
+    data["visit_date"] = data["visit_date"].isoformat()
+    doc = Visit(**data, created_at=datetime.now(timezone.utc).isoformat())
+    res = await db.visits.insert_one(doc.to_mongo())
+    return {"ok": True, "id": str(res.inserted_id)}
+
+
+@api.get("/admin/enquiries", response_model=List[Enquiry], response_model_by_alias=False)
+async def list_enquiries(user: dict = Depends(get_current_user)):
+    docs = await db.enquiries.find().sort("created_at", -1).to_list(500)
+    return [Enquiry.from_mongo(d) for d in docs]
+
+
+@api.get("/admin/visits", response_model=List[Visit], response_model_by_alias=False)
+async def list_visits(user: dict = Depends(get_current_user)):
+    docs = await db.visits.find().sort("created_at", -1).to_list(500)
+    return [Visit.from_mongo(d) for d in docs]
+
+
+@api.post("/auth/login")
+async def login(body: LoginIn, request: Request, response: Response):
+    email = body.email.strip().lower()
+    ident = f"{request.client.host if request.client else 'x'}:{email}"
+    attempt = await db.login_attempts.find_one({"identifier": ident})
+    now = datetime.now(timezone.utc)
+    if attempt and attempt.get("count", 0) >= 5:
+        locked_at = datetime.fromisoformat(attempt["last"])
+        if now - locked_at < timedelta(minutes=15):
+            raise HTTPException(429, "Too many attempts. Try again in 15 minutes.")
+        await db.login_attempts.delete_one({"identifier": ident})
+    user = await db.users.find_one({"email": email})
+    if not user or not verify_password(body.password, user["password_hash"]):
+        await db.login_attempts.update_one({"identifier": ident}, {"$inc": {"count": 1}, "$set": {"last": now.isoformat()}}, upsert=True)
+        raise HTTPException(401, "Invalid email or password")
+    await db.login_attempts.delete_one({"identifier": ident})
+    set_auth_cookies(response, str(user["_id"]))
+    return {"id": str(user["_id"]), "email": user["email"], "name": user.get("name"), "role": user.get("role")}
+
+
+@api.post("/auth/logout")
+async def logout(response: Response):
+    response.delete_cookie("access_token", path="/", secure=True, samesite="none")
+    response.delete_cookie("refresh_token", path="/", secure=True, samesite="none")
+    return {"ok": True}
+
+
+@api.get("/auth/me")
+async def me(user: dict = Depends(get_current_user)):
+    return user
+
+
+@api.post("/auth/refresh")
+async def refresh(request: Request, response: Response):
+    token = request.cookies.get("refresh_token")
+    if not token:
+        raise HTTPException(401, "No refresh token")
+    try:
+        payload = jwt.decode(token, os.environ["JWT_SECRET"], algorithms=[JWT_ALGORITHM])
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "Invalid refresh token")
+    if payload.get("type") != "refresh":
+        raise HTTPException(401, "Invalid token type")
+    set_auth_cookies(response, payload["sub"])
+    return {"ok": True}
+
+
+app.include_router(api)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=os.environ['CORS_ORIGINS'].split(','),
     allow_methods=["*"],
     allow_headers=["*"],
 )
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+
+async def seed_admin() -> None:
+    email = os.environ["ADMIN_EMAIL"].lower()
+    if await db.users.find_one({"email": email}) is None:
+        await db.users.insert_one({"email": email, "password_hash": hash_password(os.environ["ADMIN_PASSWORD"]), "name": "Admin", "role": "admin", "created_at": datetime.now(timezone.utc).isoformat()})
+
 
 @app.on_event("startup")
-async def start_index_build():
-    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
+async def startup():
+    app.state.index_task = asyncio.create_task(ensure_indexes())
+    await seed_admin()
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
-    app.state.index_task.cancel()  # stop a build still running before its client closes
+    app.state.index_task.cancel()
     with suppress(asyncio.CancelledError):
         await app.state.index_task
     client.close()
