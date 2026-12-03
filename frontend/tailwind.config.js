@@ -10,8 +10,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
-        sans: ['Poppins', 'system-ui', 'sans-serif'],
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        nav: ['Poppins', 'sans-serif'],
+        body: ['Inter', 'sans-serif'],
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -20,7 +21,9 @@ module.exports = {
       },
       colors: {
         navy: '#101B35',
-        gold: { DEFAULT: '#C8A45D', deep: '#8a6a2c' },
+        gold: { DEFAULT: '#C8A45D', light: '#D8BA7A', deep: '#8A6A2C' },
+        ink: '#111111',
+        mist: '#F5F5F5',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

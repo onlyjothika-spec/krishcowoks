@@ -1,25 +1,34 @@
-import { Wifi, Users, Coffee, ShieldCheck, Zap, Car, Briefcase, Layers, Sofa, MapPin, Presentation, Settings2 } from "lucide-react";
+import {
+  Wifi, Presentation, Coffee, ShieldCheck, Zap, Car, Briefcase, LayoutGrid, Sofa, MapPin, Users, CheckCircle2,
+} from "lucide-react";
 
-const u = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1400&q=78`;
-
-export const IMAGES = {
-  hero: u("photo-1497366811353-6870744d04b2"),
-  about: u("photo-1560662105-57f8ad6ae2d1"),
-  visit: u("photo-1631193816258-28b44b21e78b"),
-  why: u("photo-1613899531429-9253abb43569"),
-};
-
+// Fill these in when the real details are ready; empty values show a visible [placeholder].
 export const CONTACT = {
   phone: "+91 93807 09073",
   whatsapp: "+91 73388 87188",
   email: "krishcoworks2026@gmail.com",
   address: "42/17B, Venkatapuram, Ambattur, Chennai, Tamil Nadu 600053",
-  maps: "https://www.google.com/maps/place/Krish+Coworks/@13.1191931,80.1523857,17z/data=!4m6!3m5!1s0x3a5263004c90dcb7:0x65740d94b9a0073e!8m2!3d13.1191931!4d80.1523857!16s%2Fg%2F11p1qgfc5f",
-  mapEmbed: "https://maps.google.com/maps?q=13.1191931,80.1523857&z=16&output=embed",
+  mapsLink: "https://www.google.com/maps/place/Krish+Coworks/@13.1191931,80.1523857,17z/data=!4m6!3m5!1s0x3a5263004c90dcb7:0x65740d94b9a0073e!8m2!3d13.1191931!4d80.1523857!16s%2Fg%2F11p1qgfc5f",
+  googleReviewUrl: "",
   hours: "Monday – Sunday, 9:30 AM – 6:30 PM",
+  area: "Ambattur, Chennai, Tamil Nadu",
 };
 
-export const isPlaceholder = (v) => typeof v === "string" && v.startsWith("[");
+// Set to "/logo.png" after the official Gold & Black logo is added to /public.
+export const LOGO_FULL = "/logo-full.jpg";
+export const LOGO_MARK = "/logo-mark.png";
+
+export const show = (value, placeholder) => value || placeholder;
+export const telHref = CONTACT.phone ? `tel:${CONTACT.phone.replace(/[^\d+]/g, "")}` : null;
+export const waHref = CONTACT.whatsapp ? `https://wa.me/${CONTACT.whatsapp.replace(/\D/g, "")}` : null;
+export const mailHref = CONTACT.email ? `mailto:${CONTACT.email}` : null;
+const MAP_QUERY = "Krish Coworks, Ambattur, Chennai";
+export const mapsHref =
+  CONTACT.mapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAP_QUERY)}`;
+export const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(MAP_QUERY)}&ll=13.1191931,80.1523857&z=17&output=embed`;
+
+const img = (n) => `/images/${n}.jpg`;
+export const IMAGES = { hero: img("hero"), why: img("why"), about: img("about"), visit: img("visit") };
 
 export const NAV = [
   { id: "home", label: "Home" },
@@ -30,60 +39,85 @@ export const NAV = [
   { id: "contact", label: "Contact Us" },
 ];
 
-export const SERVICE_OPTIONS = ["Private Office", "Dedicated Desk", "Hot Desk", "Virtual Office", "Day Pass", "Meeting Rooms", "Not sure yet"];
-
-export const HIGHLIGHTS = [
+export const HERO_HIGHLIGHTS = [
   { icon: Wifi, label: "High-Speed Wi-Fi" },
-  { icon: Users, label: "Meeting Rooms" },
+  { icon: Presentation, label: "Meeting Rooms" },
   { icon: Coffee, label: "Cafeteria" },
   { icon: ShieldCheck, label: "24/7 Security" },
 ];
 
+export const SERVICES = ["Private Office", "Dedicated Desk", "Hot Desk", "Virtual Office", "Day Pass", "Meeting Rooms", "Not sure yet"];
+
 export const WORKSPACES = [
-  { id: "private-office", title: "Private Office", img: u("photo-1497366754035-f200968a6e72"), desc: "Enjoy a dedicated private workspace that offers privacy, comfort, and a professional environment for individuals and teams.", features: ["Private working environment", "Professional setup", "Comfortable workspace"], cta: "Explore Private Offices", target: "book-visit" },
-  { id: "dedicated-desk", title: "Dedicated Desk", img: u("photo-1556761175-4b46a572b786"), desc: "Get your own reserved desk in a shared professional workspace and enjoy a consistent place to focus on your work.", features: ["Your own reserved desk", "Shared professional workspace", "A consistent place to focus"], cta: "Find Your Dedicated Desk", target: "book-visit" },
-  { id: "hot-desk", title: "Hot Desk", img: u("photo-1527192491265-7e15c55b1ed2"), desc: "Choose a flexible workspace whenever you need a convenient and professional place to work.", features: ["Flexible seating", "Work when you need to", "Professional surroundings"], cta: "Explore Hot Desks", target: "book-visit" },
-  { id: "virtual-office", title: "Virtual Office", img: u("photo-1705909773284-bcbbad9a4023"), desc: "Build a professional business presence without requiring a full-time physical office.", features: ["Professional business presence", "No full-time office needed", "Details shared on enquiry"], cta: "Enquire Now", target: "contact" },
-  { id: "day-pass", title: "Day Pass", img: u("photo-1578991624414-276ef23a534f"), desc: "Enjoy a convenient workspace for a day whenever you need a productive environment.", features: ["Single-day workspace", "Productive environment", "Ideal for occasional work"], cta: "Get Your Day Pass", target: "book-visit" },
-  { id: "meeting-rooms", title: "Meeting Rooms", img: u("photo-1431540015161-0bf868a2d407"), desc: "Meet clients, collaborate with your team, and conduct business discussions in a professional setting.", features: ["Client meetings", "Team collaboration", "Professional setting"], cta: "Book a Meeting Room", target: "book-visit" },
+  {
+    id: "private-office", name: "Private Office", image: img("ws-private"), cta: "Explore Private Offices",
+    desc: "Enjoy a dedicated private workspace that offers privacy, comfort, and a professional environment for individuals and teams.",
+    features: ["Private working environment", "Professional setup", "Comfortable workspace"],
+  },
+  {
+    id: "dedicated-desk", name: "Dedicated Desk", image: img("ws-dedicated"), cta: "Find Your Dedicated Desk",
+    desc: "Get your own reserved desk in a shared professional workspace and enjoy a consistent place to focus on your work.",
+    features: ["Your own reserved desk", "Shared professional workspace", "A consistent place to focus"],
+  },
+  {
+    id: "hot-desk", name: "Hot Desk", image: img("ws-hot"), cta: "Explore Hot Desks",
+    desc: "Choose a flexible workspace whenever you need a convenient and professional place to work.",
+    features: ["Flexible seating", "Work whenever you need", "Professional surroundings"],
+  },
+  {
+    id: "virtual-office", name: "Virtual Office", image: img("ws-virtual"), cta: "Enquire Now",
+    desc: "Build a professional business presence without requiring a full-time physical office.",
+    features: ["Professional business presence", "No full-time office needed", "Talk to us for the details"],
+  },
+  {
+    id: "day-pass", name: "Day Pass", image: img("ws-daypass"), cta: "Get Your Day Pass",
+    desc: "Enjoy a convenient workspace for a day whenever you need a productive environment.",
+    features: ["Workspace for a day", "Productive environment", "Come in when you need it"],
+  },
+  {
+    id: "meeting-rooms", name: "Meeting Rooms", image: img("ws-meeting"), cta: "Book a Meeting Room",
+    desc: "Meet clients, collaborate with your team, and conduct business discussions in a professional setting.",
+    features: ["Client meetings", "Team collaboration", "Professional setting"],
+  },
 ];
 
 export const BENEFITS = [
-  { icon: Briefcase, title: "Professional Working Environment", desc: "A focused, business-ready setting that helps you make a strong impression every day." },
-  { icon: Layers, title: "Flexible Workspace Options", desc: "From a single day pass to a private office, choose the format that fits how you work." },
-  { icon: Sofa, title: "Comfortable Office Interiors", desc: "Thoughtfully arranged interiors designed for long, comfortable working hours." },
-  { icon: MapPin, title: "Convenient Ambattur Location", desc: "Work closer to home and business in Ambattur, Chennai." },
-  { icon: Presentation, title: "Spaces for Meetings and Collaboration", desc: "Meet clients and brainstorm with your team in professional meeting spaces." },
-  { icon: Settings2, title: "Essential Workplace Facilities", desc: "The everyday facilities you need, so you can simply arrive and get to work." },
+  { icon: Briefcase, title: "Professional Working Environment", text: "A focused, well-kept setting that lets you work and meet with confidence." },
+  { icon: LayoutGrid, title: "Flexible Workspace Options", text: "Private offices, dedicated desks, hot desks, virtual office, day passes and meeting rooms." },
+  { icon: Sofa, title: "Comfortable Office Interiors", text: "Interiors arranged to keep long working days comfortable." },
+  { icon: MapPin, title: "Convenient Ambattur Location", text: "A professional place to work right here in Ambattur, Chennai." },
+  { icon: Users, title: "Spaces for Meetings and Collaboration", text: "Meeting rooms for client discussions, team catch-ups and planning." },
+  { icon: CheckCircle2, title: "Essential Workplace Facilities", text: "Wi-Fi, power backup, parking, cafeteria and security in one place." },
 ];
 
 export const AMENITIES = [
-  { icon: Wifi, title: "High-Speed Wi-Fi", desc: "Stay connected and work efficiently with reliable internet access." },
-  { icon: Zap, title: "Power Backup", desc: "Support uninterrupted work during power interruptions." },
-  { icon: Car, title: "Parking Facility", desc: "Enjoy added convenience with parking facilities." },
-  { icon: Users, title: "Meeting Rooms", desc: "A professional setting for discussions, meetings, and collaboration." },
-  { icon: Coffee, title: "Cafeteria", desc: "Take a refreshing break in a comfortable space." },
-  { icon: ShieldCheck, title: "24/7 Security", desc: "Security arrangements designed to support a safer workplace." },
+  { icon: Wifi, title: "High-Speed Wi-Fi", text: "Stay connected and work efficiently with reliable internet access." },
+  { icon: Zap, title: "Power Backup", text: "Support uninterrupted work during power interruptions." },
+  { icon: Car, title: "Parking Facility", text: "Enjoy added convenience with parking facilities." },
+  { icon: Presentation, title: "Meeting Rooms", text: "A professional setting for discussions, meetings, and collaboration." },
+  { icon: Coffee, title: "Cafeteria", text: "Take a refreshing break in a comfortable space." },
+  { icon: ShieldCheck, title: "24/7 Security", text: "Security arrangements designed to support a safer workplace." },
 ];
 
 export const GALLERY = [
-  { title: "Office Interiors", img: u("photo-1497366811353-6870744d04b2"), span: "lg:col-span-2 lg:row-span-2" },
-  { title: "Private Offices", img: u("photo-1628062699790-7c45262b82b4"), span: "" },
-  { title: "Workstations", img: u("photo-1531973576160-7125cd663d86"), span: "lg:row-span-2" },
-  { title: "Meeting Rooms", img: u("photo-1606836591695-4d58a73eba1e"), span: "" },
-  { title: "Reception", img: u("photo-1780146521619-8dcf88e8985d"), span: "lg:col-span-2" },
-  { title: "Cafeteria", img: u("photo-1790156591736-42b0440abb9c"), span: "" },
-  { title: "Common Area", img: u("photo-1790156590799-3b18a70035ee"), span: "" },
+  { src: img("g-interiors"), title: "Office Interiors", span: "col-span-2 row-span-2" },
+  { src: img("g-private"), title: "Private Offices", span: "" },
+  { src: img("g-workstations"), title: "Workstations", span: "" },
+  { src: img("g-meeting"), title: "Meeting Rooms", span: "" },
+  { src: img("g-reception"), title: "Reception", span: "" },
+  { src: img("g-cafeteria"), title: "Cafeteria", span: "col-span-2" },
+  { src: img("g-common"), title: "Common Area", span: "col-span-2" },
 ];
+
+export const GALLERY_CATEGORIES = GALLERY.map((g) => g.title);
+export const GALLERY_SPANS = GALLERY.map((g) => g.span);
 
 export const FAQS = [
-  { q: "What is Krish CoWorks?", a: "Krish CoWorks is a coworking space offering workspace options for professionals, freelancers, entrepreneurs, startups and business teams." },
-  { q: "Where is Krish CoWorks located?", a: "We are located at 42/17B, Venkatapuram, Ambattur, Chennai, Tamil Nadu 600053." },
+  { q: "What is Krish CoWorks?", a: "Krish CoWorks is a coworking space in Ambattur, Chennai, offering workspace options for professionals, freelancers, entrepreneurs, startups and business teams." },
+  { q: "Where is Krish CoWorks located?", a: `We are in Ambattur, Chennai, Tamil Nadu. Address: ${show(CONTACT.address, "[Full Address]")}. You can open our location in Google Maps from the Contact section.` },
   { q: "What workspace options are available?", a: "Private Office, Dedicated Desk, Hot Desk, Virtual Office, Day Pass and Meeting Rooms." },
-  { q: "Can I book a private office?", a: "Yes, private offices are one of our workspace options. Send an enquiry or request a visit and our team will share current availability." },
-  { q: "Are meeting rooms available?", a: "Yes, meeting rooms are available for client meetings, team collaboration and business discussions." },
-  { q: "Can I visit the workspace before booking?", a: "Yes. Use the Book a Visit form to request a visit, and our team will contact you to confirm a suitable time." },
-  { q: "How can I contact Krish CoWorks?", a: "Send us an enquiry through the contact form on this page, or use the phone, WhatsApp and email details listed in the Contact section." },
+  { q: "Can I book a private office?", a: "Yes, Private Office is one of our workspace options. Send an enquiry or book a visit and our team will help you check availability." },
+  { q: "Are meeting rooms available?", a: "Yes. Meeting rooms are available for client meetings, team collaboration and business discussions. Contact us to check availability." },
+  { q: "Can I visit the workspace before booking?", a: "Yes. Use the Book a Visit form to request a date and time that suits you. Our team will contact you to confirm your visit." },
+  { q: "How can I contact Krish CoWorks?", a: `Call us on ${show(CONTACT.phone, "[Contact Number]")}, message us on WhatsApp, email ${show(CONTACT.email, "[Email Address]")}, or send the enquiry form on this page.` },
 ];
-
-export const MARQUEE = ["Work • Connect • Grow", "Private Offices", "Dedicated Desks", "Hot Desks", "Virtual Office", "Day Pass", "Meeting Rooms", "Ambattur, Chennai"];

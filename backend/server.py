@@ -15,7 +15,9 @@ from typing import Annotated, Optional, List
 import bcrypt
 import jwt
 from bson import ObjectId
-from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends, UploadFile, File, Form
+import requests
+import uuid
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, ConfigDict, BeforeValidator, field_validator, EmailStr
 from pymongo import ASCENDING, DESCENDING, IndexModel
@@ -32,7 +34,46 @@ INDEXES: dict[str, list[IndexModel]] = {
     "login_attempts": [IndexModel([("identifier", ASCENDING)], name="identifier")],
     "enquiries": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
     "visits": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
+    "reviews": [IndexModel([("status", ASCENDING), ("created_at", DESCENDING)], name="status_created")],
+    "gallery": [IndexModel([("is_deleted", ASCENDING), ("created_at", DESCENDING)], name="deleted_created")],
 }
+
+GALLERY_CATEGORIES = ["Office Interiors", "Private Offices", "Workstations", "Meeting Rooms", "Reception", "Cafeteria", "Common Area"]
+IMAGE_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+STORAGE_BASE = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https://integrations.emergentagent.com"
+STORAGE_URL = STORAGE_BASE.rstrip("/") + "/objstore/api/v1/storage"
+APP_NAME = "krish-coworks"
+_storage_key: Optional[str] = None
+
+
+def init_storage(force: bool = False) -> str:
+    global _storage_key
+    if _storage_key and not force:
+        return _storage_key
+    resp = requests.post(f"{STORAGE_URL}/init", json={"emergent_key": os.environ["EMERGENT_LLM_KEY"]}, timeout=30)
+    resp.raise_for_status()
+    _storage_key = resp.json()["storage_key"]
+    return _storage_key
+
+
+def _storage_call(method: str, path: str, data: Optional[bytes] = None, content_type: Optional[str] = None) -> requests.Response:
+    for attempt in (0, 1):
+        headers = {"X-Storage-Key": init_storage(force=attempt == 1)}
+        if content_type:
+            headers["Content-Type"] = content_type
+        resp = requests.request(method, f"{STORAGE_URL}/objects/{path}", headers=headers, data=data, timeout=120)
+        if resp.status_code != 404 or attempt == 1:
+            resp.raise_for_status()
+            return resp
+    return resp
+
+
+def put_object(path: str, data: bytes, content_type: str) -> dict:
+    return _storage_call("PUT", path, data, content_type).json()
+
+
+def get_object(path: str) -> bytes:
+    return _storage_call("GET", path).content
 
 SERVICES = ["Private Office", "Dedicated Desk", "Hot Desk", "Virtual Office", "Day Pass", "Meeting Rooms", "Not sure yet"]
 MOBILE_RE = re.compile(r"^(\+?91[\s-]?)?[6-9]\d{9}$")
@@ -130,6 +171,35 @@ class LoginIn(BaseModel):
     password: str
 
 
+class ReviewIn(BaseModel):
+    name: str = Field(min_length=2, max_length=60)
+    role: str = Field(pattern=r"^(member|visitor)$")
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(min_length=10, max_length=600)
+
+
+class Review(BaseDocument):
+    name: str
+    role: str
+    rating: int
+    comment: str
+    status: str = "pending"
+    created_at: str
+
+
+class Photo(BaseDocument):
+    category: str
+    storage_path: str
+    content_type: str
+    is_deleted: bool = False
+    created_at: str
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8)
+
+
 def hash_password(p: str) -> str:
     return bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
 
@@ -169,6 +239,18 @@ async def get_current_user(request: Request) -> dict:
     return {"id": str(user["_id"]), "email": user["email"], "name": user.get("name"), "role": user.get("role")}
 
 
+def admin_only(user: dict = Depends(get_current_user)) -> dict:
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Admins only")
+    return user
+
+
+def oid(value: str) -> ObjectId:
+    if not ObjectId.is_valid(value):
+        raise HTTPException(404, "Not found")
+    return ObjectId(value)
+
+
 app = FastAPI()
 api = APIRouter(prefix="/api")
 
@@ -176,6 +258,94 @@ api = APIRouter(prefix="/api")
 @api.get("/")
 async def root():
     return {"message": "Krish CoWorks API"}
+
+
+@api.post("/reviews")
+async def create_review(body: ReviewIn):
+    data = {**body.model_dump(), "name": body.name.strip(), "comment": body.comment.strip()}
+    doc = Review(**data, created_at=datetime.now(timezone.utc).isoformat())
+    res = await db.reviews.insert_one(doc.to_mongo())
+    return {"ok": True, "id": str(res.inserted_id)}
+
+
+@api.get("/reviews")
+async def list_reviews():
+    docs = await db.reviews.find({"status": "approved"}).sort("created_at", -1).to_list(200)
+    items = [Review.from_mongo(d).model_dump(exclude={"status"}) for d in docs]
+    avg = round(sum(r["rating"] for r in items) / len(items), 1) if items else 0
+    return {"items": items, "count": len(items), "average": avg}
+
+
+@api.get("/admin/reviews", response_model=List[Review], response_model_by_alias=False)
+async def admin_reviews(user: dict = Depends(admin_only)):
+    docs = await db.reviews.find({"status": {"$ne": "removed"}}).sort("created_at", -1).to_list(500)
+    return [Review.from_mongo(d) for d in docs]
+
+
+@api.patch("/admin/reviews/{review_id}")
+async def moderate_review(review_id: str, status: str = Form(..., pattern=r"^(approved|pending|removed)$"), user: dict = Depends(admin_only)):
+    res = await db.reviews.update_one({"_id": oid(review_id)}, {"$set": {"status": status}})
+    if not res.matched_count:
+        raise HTTPException(404, "Review not found")
+    return {"ok": True}
+
+
+@api.get("/gallery")
+async def list_gallery():
+    docs = await db.gallery.find({"is_deleted": False}).sort("created_at", 1).to_list(500)
+    return {"items": [{"id": str(d["_id"]), "category": d["category"]} for d in docs]}
+
+
+@api.get("/gallery/file/{photo_id}")
+async def gallery_file(photo_id: str):
+    doc = await db.gallery.find_one({"_id": oid(photo_id), "is_deleted": False})
+    if not doc:
+        raise HTTPException(404, "Photo not found")
+    data = await asyncio.to_thread(get_object, doc["storage_path"])
+    return Response(content=data, media_type=doc["content_type"], headers={"Cache-Control": "public, max-age=86400"})
+
+
+@api.post("/admin/gallery")
+async def upload_photo(file: UploadFile = File(...), category: str = Form(...), user: dict = Depends(admin_only)):
+    if category not in GALLERY_CATEGORIES:
+        raise HTTPException(400, "Choose a valid section")
+    ext = IMAGE_TYPES.get(file.content_type or "")
+    if not ext:
+        raise HTTPException(400, "Only JPG, PNG or WEBP photos are allowed")
+    data = await file.read()
+    if len(data) > 15 * 1024 * 1024:
+        raise HTTPException(400, "Photo is larger than 15 MB")
+    result = await asyncio.to_thread(put_object, f"{APP_NAME}/gallery/{uuid.uuid4()}.{ext}", data, file.content_type)
+    doc = Photo(category=category, storage_path=result["path"], content_type=file.content_type, created_at=datetime.now(timezone.utc).isoformat())
+    res = await db.gallery.insert_one(doc.to_mongo())
+    return {"id": str(res.inserted_id), "category": category}
+
+
+@api.patch("/admin/gallery/{photo_id}")
+async def move_photo(photo_id: str, category: str = Form(...), user: dict = Depends(admin_only)):
+    if category not in GALLERY_CATEGORIES:
+        raise HTTPException(400, "Choose a valid section")
+    res = await db.gallery.update_one({"_id": oid(photo_id), "is_deleted": False}, {"$set": {"category": category}})
+    if not res.matched_count:
+        raise HTTPException(404, "Photo not found")
+    return {"ok": True}
+
+
+@api.delete("/admin/gallery/{photo_id}")
+async def remove_photo(photo_id: str, user: dict = Depends(admin_only)):
+    res = await db.gallery.update_one({"_id": oid(photo_id)}, {"$set": {"is_deleted": True}})
+    if not res.matched_count:
+        raise HTTPException(404, "Photo not found")
+    return {"ok": True}
+
+
+@api.post("/auth/change-password")
+async def change_password(body: ChangePasswordIn, user: dict = Depends(get_current_user)):
+    doc = await db.users.find_one({"_id": ObjectId(user["id"])})
+    if not verify_password(body.current_password, doc["password_hash"]):
+        raise HTTPException(400, "Current password is incorrect")
+    await db.users.update_one({"_id": doc["_id"]}, {"$set": {"password_hash": hash_password(body.new_password)}})
+    return {"ok": True}
 
 
 @api.post("/enquiries")
@@ -195,13 +365,13 @@ async def create_visit(body: VisitIn):
 
 
 @api.get("/admin/enquiries", response_model=List[Enquiry], response_model_by_alias=False)
-async def list_enquiries(user: dict = Depends(get_current_user)):
+async def list_enquiries(user: dict = Depends(admin_only)):
     docs = await db.enquiries.find().sort("created_at", -1).to_list(500)
     return [Enquiry.from_mongo(d) for d in docs]
 
 
 @api.get("/admin/visits", response_model=List[Visit], response_model_by_alias=False)
-async def list_visits(user: dict = Depends(get_current_user)):
+async def list_visits(user: dict = Depends(admin_only)):
     docs = await db.visits.find().sort("created_at", -1).to_list(500)
     return [Visit.from_mongo(d) for d in docs]
 
@@ -223,7 +393,8 @@ async def login(body: LoginIn, request: Request, response: Response):
         raise HTTPException(401, "Invalid email or password")
     await db.login_attempts.delete_one({"identifier": ident})
     set_auth_cookies(response, str(user["_id"]))
-    return {"id": str(user["_id"]), "email": user["email"], "name": user.get("name"), "role": user.get("role")}
+    info = {"id": str(user["_id"]), "email": user["email"], "name": user.get("name"), "role": user.get("role")}
+    return {"token": make_token(info["id"], "access", timedelta(hours=8)), "user": info}
 
 
 @api.post("/auth/logout")
@@ -274,6 +445,10 @@ async def seed_admin() -> None:
 async def startup():
     app.state.index_task = asyncio.create_task(ensure_indexes())
     await seed_admin()
+    try:
+        await asyncio.to_thread(init_storage)
+    except Exception as exc:
+        logger.error("Storage init failed: %s", exc)
 
 
 @app.on_event("shutdown")
