@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { waHref } from "@/data/site";
 
 const MOBILE_RE = /^(?:\+?91)?[6-9]\d{9}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -48,9 +48,23 @@ export function useForm(initial, validators, prefillTarget) {
   return { values, errors, set, validate, reset };
 }
 
+const WA_LABELS = {
+  name: "Name", mobile: "Mobile", email: "Email", service: "Service",
+  visit_date: "Visit Date", visit_time: "Visit Time", visitors: "Visitors",
+  rating: "Rating", comment: "Review", message: "Message",
+};
+const WA_TITLES = { "/visits": "New Visit Request", "/reviews": "New Review" };
+
+// Opens WhatsApp with the form details filled in, addressed to the Krish CoWorks number.
+// Runs before any await so the browser treats it as part of the click and doesn't block it.
 export async function postForm(path, payload) {
-  const res = await axios.post("/api/send", { ...payload, type: path });
-  return res.data;
+  if (!waHref) throw new Error("WhatsApp number is not set. Please call us.");
+  const lines = Object.keys(WA_LABELS)
+    .filter((k) => payload[k] != null && String(payload[k]).trim() !== "")
+    .map((k) => `${WA_LABELS[k]}: ${String(payload[k]).trim()}`);
+  const text = `*${WA_TITLES[path] || "New Enquiry"}* – Krish CoWorks\n\n${lines.join("\n")}`;
+  window.open(`${waHref}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  return { ok: true };
 }
 
 export const errorText = (e) => {
